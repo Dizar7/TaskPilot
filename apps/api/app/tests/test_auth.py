@@ -1,14 +1,12 @@
 import asyncio
 from datetime import date, timedelta
 from uuid import uuid4
-
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-
 from app.common.enums import Role
 from app.db.session import async_session_maker
 from app.main import app
@@ -139,7 +137,7 @@ async def test_concurrent_registration_returns_conflict(monkeypatch) -> None:
             await asyncio.wait_for(both_checked.wait(), timeout=5)
         return user
 
-    # Force both requests past the pre-check; inserts still use the real database.
+    # 두 요청 모두 사전 조회를 통과시켜도 실제 DB의 고유 제약 조건이 중복을 막는지 검증한다.
     monkeypatch.setattr(UserRepository, "get_by_email", synchronized_lookup)
     async with AsyncClient(
         transport=ASGITransport(app=app, raise_app_exceptions=False),
@@ -161,7 +159,7 @@ async def test_concurrent_registration_returns_conflict(monkeypatch) -> None:
 
 
 async def test_user_creation_preserves_other_integrity_errors() -> None:
-    # Bypass input validation to exercise a non-email database constraint.
+    # 입력 검증을 우회해 이메일 외 DB 제약 조건 오류가 그대로 처리되는지 검증한다.
     payload = UserCreate.model_construct(
         email=f"invalid-{uuid4()}@example.com",
         password="password123",

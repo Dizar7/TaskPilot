@@ -1,11 +1,9 @@
 from datetime import date, datetime
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
-
 from app.common.enums import Role
 
-
+# 사용자 입출력 형식
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)

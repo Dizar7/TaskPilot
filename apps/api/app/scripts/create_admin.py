@@ -1,9 +1,7 @@
 import asyncio
 from getpass import getpass
-
 from fastapi import HTTPException
 from pydantic import ValidationError
-
 from app.common.enums import Role
 from app.db.session import async_session_maker
 from app.modules.users.model import User

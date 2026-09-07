@@ -1,8 +1,6 @@
 from uuid import UUID
-
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.dependencies import get_db_session
 from app.modules.approvals.schema import ApprovalDecision
 from app.modules.approvals.service import ApprovalService
@@ -11,6 +9,7 @@ from app.modules.requests.schema import WorkRequestCreate, WorkRequestRead, Work
 from app.modules.requests.service import WorkRequestService
 from app.modules.users.model import User
 
+# 업무 요청 생성, 조회, 수정과 상태 변경 API
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 

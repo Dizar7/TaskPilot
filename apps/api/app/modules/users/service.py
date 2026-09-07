@@ -1,15 +1,13 @@
 from uuid import UUID
-
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.security import hash_password
 from app.modules.users.model import User
 from app.modules.users.repository import UserRepository
 from app.modules.users.schema import UserCreate
 
-
+# 사용자 조회, 중복 확인과 비밀번호 암호화 저장 관리
 class UserService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
@@ -39,7 +37,7 @@ class UserService:
             )
         except IntegrityError as exc:
             await self.session.rollback()
-            # asyncpg exposes the violated constraint on the original cause.
+            # 동시 가입 요청은 사전 조회를 함께 통과할 수 있어 DB 제약 조건도 다시 확인
             constraint = getattr(exc.orig.__cause__, "constraint_name", None)
             if constraint == "ix_users_email":
                 raise HTTPException(

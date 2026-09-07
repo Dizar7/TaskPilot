@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: taskpilot-pgvector:pg16
+    image: pgvector/pgvector:pg16
     container_name: taskpilot-postgres
     environment:
       POSTGRES_USER: taskpilot
@@ -18,7 +18,7 @@ services:
       retries: 5
 
   redis:
-    image: taskpilot-redis:7-alpine
+    image: redis:7-alpine
     container_name: taskpilot-redis
     ports:
       - "6379:6379"

@@ -1,14 +1,12 @@
 import uuid
 from datetime import datetime
-
 from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.common.enums import EmbeddingStatus
 from app.db.base import Base
 
-
+# 문서 DB 테이블
 class Document(Base):
     __tablename__ = "documents"
 

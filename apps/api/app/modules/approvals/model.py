@@ -1,14 +1,12 @@
 import uuid
 from datetime import datetime
-
 from sqlalchemy import DateTime, Enum, ForeignKey, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.common.enums import RequestStatus
 from app.db.base import Base
 
-
+# 승인 DB 테이블
 class Approval(Base):
     __tablename__ = "approvals"
 

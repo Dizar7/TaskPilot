@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useRef, useState } from "react";
-
 import {
   createDocumentChunks,
   createDocumentEmbeddings,
@@ -14,6 +13,7 @@ import { Input } from "../shared/components/Input";
 import { ApiError } from "../shared/api/apiClient";
 import type { EmbeddingStatus, Role } from "../shared/types/domain";
 
+// 사내 문서 조회와 관리자용 검색 데이터 관리 화면
 const EMBEDDING_STATUS_LABELS: Record<EmbeddingStatus, string> = {
   PENDING: "검색 준비 대기",
   COMPLETED: "검색 준비 완료",
@@ -38,6 +38,7 @@ export function DocumentsPage({ userRole }: DocumentsPageProps) {
     enabled: Boolean(selectedDocumentId),
   });
 
+  // 문서 처리 후 목록의 검색 준비 상태와 관리자 감사 로그를 함께 갱신
   const invalidateDocuments = () => {
     void queryClient.invalidateQueries({ queryKey: ["documents"] });
     void queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
@@ -84,6 +85,7 @@ export function DocumentsPage({ userRole }: DocumentsPageProps) {
     }
   }
 
+  // 일반 사용자는 문서와 검색 상태를 조회하고, 변경 작업은 관리자만 수행
   const isAdmin = userRole === "ADMIN";
   const documents = documentsQuery.data ?? [];
 

@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
-
 import {
   cancelRequest,
   getRequest,
@@ -23,6 +22,7 @@ import { Input } from "../shared/components/Input";
 import { Modal } from "../shared/components/Modal";
 import type { AuthUser, WorkRequest } from "../shared/types/domain";
 
+// 업무 요청 상세 확인과 제출·취소·승인·반려 화면
 type RequestDetailPageProps = {
   currentUser?: AuthUser;
   onSelectRequest: (requestId: string) => void;
@@ -47,6 +47,7 @@ export function RequestDetailPage({ currentUser, onSelectRequest, requestId }: R
     enabled: canApprove,
   });
 
+  // 상태 변경 결과를 상세 화면에 즉시 반영하고 연관 목록은 서버 값으로 다시 동기화
   const invalidate = (updatedRequest: WorkRequest) => {
     queryClient.setQueryData(["requests", updatedRequest.id], updatedRequest);
     void queryClient.invalidateQueries({ queryKey: ["requests"] });
@@ -80,6 +81,7 @@ export function RequestDetailPage({ currentUser, onSelectRequest, requestId }: R
   }
 
   const request = requestQuery.data;
+  // 버튼 노출은 사용성을 위한 1차 제어이며 최종 소유권·역할 검사는 백엔드 담당
   const isOwner = Boolean(currentUser && request?.requesterId === currentUser.id);
   const amountLabel = request?.amount == null
     ? "-"

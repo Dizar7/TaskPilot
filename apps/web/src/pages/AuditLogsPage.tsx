@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-
 import { listAuditLogs } from "../features/audit-logs/api";
 import type { Role } from "../shared/types/domain";
 
+// 관리자 전용 시스템 작업 이력 조회 화면
 type AuditLogsPageProps = {
   userRole?: Role;
 };

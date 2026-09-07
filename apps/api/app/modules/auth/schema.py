@@ -1,11 +1,9 @@
 from datetime import date
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
-
 from app.common.enums import Role
 
-
+# 회원가입, 로그인, 토큰 관련 스키마
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 

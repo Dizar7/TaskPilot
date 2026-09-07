@@ -1,3 +1,4 @@
+// 프론트엔드에서 공통으로 사용하는 API 데이터 타입
 export type Role = "EMPLOYEE" | "APPROVER" | "ADMIN";
 
 export type AuthUser = {

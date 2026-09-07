@@ -1,11 +1,9 @@
 import asyncio
 from uuid import uuid4
-
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
-
 from app.db.session import async_session_maker
 from app.main import app
 from app.modules.ai.model import AiQuestionHistory
@@ -116,6 +114,12 @@ def test_ai_ask_generates_rag_answer_and_history(monkeypatch) -> None:
             return [0.0, 1.0, 0.0]
         return [1.0, 0.0, 0.0]
 
+    async def fake_generate_embeddings(
+        self: GeminiProvider,
+        texts: list[str],
+    ) -> list[list[float]]:
+        return [await fake_generate_embedding(self, text) for text in texts]
+
     async def fake_generate_text(self: GeminiProvider, prompt: str) -> str:
         generated_prompts.append(prompt)
         assert "장비 구매 규정" in prompt
@@ -123,6 +127,7 @@ def test_ai_ask_generates_rag_answer_and_history(monkeypatch) -> None:
         return "장비 구매는 승인된 예산 범위에서 지원됩니다."
 
     monkeypatch.setattr(GeminiProvider, "generate_embedding", fake_generate_embedding)
+    monkeypatch.setattr(GeminiProvider, "generate_embeddings", fake_generate_embeddings)
     monkeypatch.setattr(GeminiProvider, "generate_text", fake_generate_text)
 
     with TestClient(app) as client:

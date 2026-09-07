@@ -1,15 +1,13 @@
 import uuid
 from datetime import datetime
 from typing import Any
-
 from sqlalchemy import DateTime, ForeignKey, Integer, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import UserDefinedType
-
 from app.db.base import Base
 
-
+# 문서 조각·임베딩 DB 테이블
 class VectorType(UserDefinedType):
     cache_ok = True
 

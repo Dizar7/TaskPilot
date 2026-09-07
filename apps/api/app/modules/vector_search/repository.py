@@ -1,13 +1,11 @@
 from collections.abc import Sequence
 from uuid import UUID
-
 from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.modules.vector_search.model import DocumentChunk
 from app.modules.vector_search.schema import SearchResult
 
-
+# 문서 조각 저장과 pgvector 유사도 검색 쿼리 관리
 class DocumentChunkRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
@@ -61,6 +59,7 @@ class VectorSearchRepository:
         top_k: int,
         max_distance: float,
     ) -> list[SearchResult]:
+        # `<=>`는 pgvector의 코사인 거리 연산자이며, 값은 바인딩해 SQL과 분리
         query_vector = "[" + ",".join(str(float(item)) for item in query_embedding) + "]"
         result = await self.session.execute(
             text(

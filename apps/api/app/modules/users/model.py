@@ -1,14 +1,12 @@
 import uuid
 from datetime import date, datetime
-
 from sqlalchemy import Date, DateTime, Enum, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.common.enums import Role
 from app.db.base import Base
 
-
+# 사용자 모델
 class User(Base):
     __tablename__ = "users"
 

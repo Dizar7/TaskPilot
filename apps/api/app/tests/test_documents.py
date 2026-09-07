@@ -1,8 +1,6 @@
 import asyncio
-
 from fastapi.testclient import TestClient
 from sqlalchemy import update
-
 from app.db.session import async_session_maker
 from app.main import app
 from app.modules.ai.providers.gemini_provider import GeminiProvider
@@ -230,10 +228,16 @@ def test_document_chunks_require_existing_and_non_empty_document() -> None:
 
 
 def test_admin_can_generate_document_chunk_embeddings(monkeypatch) -> None:
-    async def fake_generate_embedding(self: GeminiProvider, text: str) -> list[float]:
-        return [1.0, 0.5, 0.25]
+    batch_calls: list[list[str]] = []
 
-    monkeypatch.setattr(GeminiProvider, "generate_embedding", fake_generate_embedding)
+    async def fake_generate_embeddings(
+        self: GeminiProvider,
+        texts: list[str],
+    ) -> list[list[float]]:
+        batch_calls.append(texts)
+        return [[1.0, 0.5, 0.25] for _ in texts]
+
+    monkeypatch.setattr(GeminiProvider, "generate_embeddings", fake_generate_embeddings, raising=False)
 
     with TestClient(app) as client:
         admin_token = register_and_login(client, "ADMIN")
@@ -264,6 +268,8 @@ def test_admin_can_generate_document_chunk_embeddings(monkeypatch) -> None:
         chunks = chunks_response.json()
         assert len(chunks) > 1
         assert all(chunk["embeddingVector"] == [1.0, 0.5, 0.25] for chunk in chunks)
+        assert len(batch_calls) == 1
+        assert len(batch_calls[0]) == len(chunks)
 
         audit_response = client.get("/api/audit-logs", headers=auth_headers(admin_token))
         assert audit_response.status_code == 200
@@ -330,10 +336,13 @@ def test_document_embeddings_require_existing_document_and_chunks(monkeypatch) -
 
 
 def test_document_embedding_failure_marks_document_failed(monkeypatch) -> None:
-    async def fake_generate_embedding(self: GeminiProvider, text: str) -> list[float]:
+    async def fake_generate_embeddings(
+        self: GeminiProvider,
+        texts: list[str],
+    ) -> list[list[float]]:
         raise RuntimeError("provider unavailable")
 
-    monkeypatch.setattr(GeminiProvider, "generate_embedding", fake_generate_embedding)
+    monkeypatch.setattr(GeminiProvider, "generate_embeddings", fake_generate_embeddings)
 
     with TestClient(app) as client:
         admin_token = register_and_login(client, "ADMIN")

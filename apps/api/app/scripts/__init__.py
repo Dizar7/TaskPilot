@@ -1,1 +1,1 @@
-"""Administrative command modules."""
+"""관리자용 명령어 모듈을 제공한다."""

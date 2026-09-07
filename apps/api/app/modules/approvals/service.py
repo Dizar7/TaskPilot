@@ -1,9 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
-
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.common.enums import RequestStatus, Role
 from app.modules.approvals.model import Approval
 from app.modules.approvals.repository import ApprovalRepository
@@ -14,8 +12,10 @@ from app.modules.requests.repository import WorkRequestRepository
 from app.modules.users.model import User
 
 
+# 업무 요청 승인·반려와 승인 이력 저장 관리
 class ApprovalService:
     def __init__(self, session: AsyncSession) -> None:
+        self.session = session
         self.request_repository = WorkRequestRepository(session)
         self.approval_repository = ApprovalRepository(session)
         self.audit_log_service = AuditLogService(session)
@@ -32,24 +32,12 @@ class ApprovalService:
         self._ensure_approval_role(current_user)
         request = await self._get_pending_request(request_id)
 
-        request.status = RequestStatus.APPROVED
-        await self.request_repository.save(request)
-        await self.approval_repository.create(
-            Approval(
-                work_request_id=request.id,
-                approver_id=current_user.id,
-                status=RequestStatus.APPROVED,
-                comment=payload.comment,
-            ),
+        return await self._save_decision(
+            request=request,
+            decision=RequestStatus.APPROVED,
+            comment=payload.comment,
+            current_user=current_user,
         )
-        await self.audit_log_service.record(
-            user_id=current_user.id,
-            action="REQUEST_APPROVED",
-            target_type="work_request",
-            target_id=str(request.id),
-            detail=payload.comment,
-        )
-        return request
 
     async def reject_request(
         self,
@@ -65,27 +53,59 @@ class ApprovalService:
             )
 
         request = await self._get_pending_request(request_id)
-        request.status = RequestStatus.REJECTED
-        await self.request_repository.save(request)
-        await self.approval_repository.create(
-            Approval(
-                work_request_id=request.id,
-                approver_id=current_user.id,
-                status=RequestStatus.REJECTED,
-                comment=payload.comment.strip(),
-            ),
+        return await self._save_decision(
+            request=request,
+            decision=RequestStatus.REJECTED,
+            comment=payload.comment.strip(),
+            current_user=current_user,
         )
-        await self.audit_log_service.record(
-            user_id=current_user.id,
-            action="REQUEST_REJECTED",
-            target_type="work_request",
-            target_id=str(request.id),
-            detail=payload.comment.strip(),
-        )
+
+    async def _save_decision(
+        self,
+        *,
+        request: WorkRequest,
+        decision: RequestStatus,
+        comment: str | None,
+        current_user: User,
+    ) -> WorkRequest:
+        # 요청 상태, 승인 이력, 감사 로그 중 하나라도 실패하면 전체 변경을 되돌림
+        try:
+            request.status = decision
+            await self.request_repository.save(request, commit=False)
+            await self.approval_repository.create(
+                Approval(
+                    work_request_id=request.id,
+                    approver_id=current_user.id,
+                    status=decision,
+                    comment=comment,
+                ),
+                commit=False,
+            )
+            action = (
+                "REQUEST_APPROVED"
+                if decision == RequestStatus.APPROVED
+                else "REQUEST_REJECTED"
+            )
+            await self.audit_log_service.record(
+                user_id=current_user.id,
+                action=action,
+                target_type="work_request",
+                target_id=str(request.id),
+                detail=comment,
+                commit=False,
+            )
+            await self.session.commit()
+        except Exception:
+            await self.session.rollback()
+            raise
+
+        await self.session.refresh(request)
         return request
 
     async def _get_pending_request(self, request_id: UUID) -> WorkRequest:
-        request = await self.request_repository.get_by_id(request_id)
+        """승인과 반려가 같은 상태 검증 규칙을 사용하도록 공통 처리"""
+        # 행 잠금은 같은 요청에 대한 동시 승인·반려가 모두 저장되는 것을 막는다.
+        request = await self.request_repository.get_by_id_for_update(request_id)
         if request is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

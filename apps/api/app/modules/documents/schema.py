@@ -1,9 +1,7 @@
 from datetime import datetime
 from uuid import UUID
-
 from app.common.enums import EmbeddingStatus
 from app.modules.requests.schema import CamelModel
-
 
 class DocumentRead(CamelModel):
     id: UUID

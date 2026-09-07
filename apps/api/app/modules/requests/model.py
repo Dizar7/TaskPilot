@@ -1,15 +1,13 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-
 from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.common.enums import RequestStatus, RequestType
 from app.db.base import Base
 
-
+# 업무 요청 DB 테이블
 class WorkRequest(Base):
     __tablename__ = "work_requests"
 

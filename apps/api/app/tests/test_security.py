@@ -1,6 +1,5 @@
 import pytest
 from pydantic import ValidationError
-
 from app.core.config import Settings
 from app.core.security import create_access_token, decode_access_token, hash_password, verify_password
 

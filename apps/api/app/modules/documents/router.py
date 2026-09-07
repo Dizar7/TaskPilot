@@ -1,11 +1,8 @@
 from uuid import UUID
-
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.common.enums import Role
 from app.core.dependencies import get_db_session
-from app.core.exceptions import NotImplementedApiError
 from app.modules.auth.dependencies import get_current_user, require_roles
 from app.modules.documents.schema import DocumentRead
 from app.modules.documents.service import DocumentService
@@ -13,6 +10,7 @@ from app.modules.users.model import User
 from app.modules.vector_search.schema import DocumentChunkRead
 from app.modules.vector_search.service import DocumentChunkService, DocumentEmbeddingService
 
+# 문서 업로드, 조회와 검색 데이터 생성 API
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 
@@ -99,8 +97,3 @@ async def delete_document(
     session: AsyncSession = Depends(get_db_session),
 ):
     await DocumentService(session).delete_document(document_id, current_user)
-
-
-@router.post("/{document_id}/embed")
-async def embed_document(document_id: UUID):
-    raise NotImplementedApiError("embedding 작업은 /documents/{document_id}/embeddings API를 사용합니다.")

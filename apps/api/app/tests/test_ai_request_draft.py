@@ -2,11 +2,9 @@ import asyncio
 import json
 from decimal import Decimal
 from uuid import uuid4
-
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-
 from app.main import app
 from app.modules.ai.parsers.request_draft_parser import parse_request_draft
 from app.modules.ai.prompts.request_draft_prompt import REQUEST_DRAFT_PROMPT

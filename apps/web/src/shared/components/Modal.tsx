@@ -13,6 +13,7 @@ export function Modal({ title, open, onClose, children }: ModalProps) {
   useEffect(() => {
     if (!open) return;
 
+    // 마우스 없이도 닫을 수 있도록 열린 동안에만 Escape 키 구독
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
@@ -24,6 +25,7 @@ export function Modal({ title, open, onClose, children }: ModalProps) {
   if (!open) return null;
 
   function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
+    // 모달 내용 클릭은 유지하고 바깥 배경을 직접 클릭한 경우에만 닫는다.
     if (event.target === event.currentTarget) onClose();
   }
 

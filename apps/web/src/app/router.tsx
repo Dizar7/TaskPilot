@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-
 import { AiAssistantPage } from "../pages/AiAssistantPage";
 import { AuditLogsPage } from "../pages/AuditLogsPage";
 import { DashboardPage } from "../pages/DashboardPage";
@@ -11,12 +10,14 @@ import { getMe } from "../features/auth/api";
 import { clearAccessToken, getAccessToken } from "../shared/api/apiClient";
 import { useEffect, useState } from "react";
 
+// 로그인 상태와 사용자 권한에 따른 전체 화면 구성
 export function AppRouter() {
   const queryClient = useQueryClient();
   const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(getAccessToken()));
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
 
   useEffect(() => {
+    // API 계층에서 토큰이 만료되면 발생시키는 이벤트를 화면 인증 상태와 동기화
     function syncAuth() {
       setIsAuthenticated(Boolean(getAccessToken()));
     }
@@ -32,6 +33,7 @@ export function AppRouter() {
   });
 
   function handleLogout() {
+    // 다른 사용자 데이터가 남지 않도록 로그아웃할 때 서버 상태 캐시도 함께 비워둠
     clearAccessToken();
     setIsAuthenticated(false);
     setSelectedRequestId(null);
@@ -66,6 +68,7 @@ export function AppRouter() {
               requestId={selectedRequestId}
             />
             <DocumentsPage userRole={meQuery.data?.role} />
+            {/* 감사 로그는 관리자에게만 노출하고 실제 권한은 백엔드에서 다시 검사한다. */}
             {meQuery.data?.role === "ADMIN" && (
               <AuditLogsPage userRole={meQuery.data?.role} />
             )}

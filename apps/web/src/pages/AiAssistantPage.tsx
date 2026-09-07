@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-
 import { askAi, createRequestDraft } from "../features/ai-assistant/api";
 import { getRequest } from "../features/requests/api";
 import {
@@ -11,6 +10,7 @@ import { Button } from "../shared/components/Button";
 import { ApiError } from "../shared/api/apiClient";
 import type { AiAskResponse } from "../shared/types/domain";
 
+// 문서 검색 답변과 AI 업무 요청서 초안 생성 화면
 type AiAssistantPageProps = {
   onDraftCreated: (requestId: string) => void;
 };
@@ -29,6 +29,7 @@ export function AiAssistantPage({ onDraftCreated }: AiAssistantPageProps) {
   const askMutation = useMutation({
     mutationFn: askAi,
     onMutate: () => {
+      // 문서 검색과 초안 생성 결과가 동시에 보여 혼동되지 않도록 반대쪽 상태를 비운다.
       setAnswer(null);
       draftMutation.reset();
     },
@@ -41,6 +42,7 @@ export function AiAssistantPage({ onDraftCreated }: AiAssistantPageProps) {
       askMutation.reset();
     },
     onSuccess: (request) => {
+      // 생성된 초안을 업무 요청 캐시에 연결해 별도 새로고침 없이 상세 화면에서 확인
       queryClient.setQueryData(["requests", request.id], request);
       setDraftId(request.id);
       onDraftCreated(request.id);

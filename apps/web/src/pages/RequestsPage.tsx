@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
-
 import { createRequest, listRequests } from "../features/requests/api";
 import {
   getRequestStatusBadgeClass,
@@ -12,6 +11,7 @@ import { Input } from "../shared/components/Input";
 import { Modal } from "../shared/components/Modal";
 import type { RequestType, WorkRequest } from "../shared/types/domain";
 
+// 업무 요청 작성과 최근 요청 목록 화면
 type RequestsPageProps = {
   onSelectRequest: (requestId: string) => void;
 };
@@ -50,6 +50,7 @@ export function RequestsPage({ onSelectRequest }: RequestsPageProps) {
   }
 
   const requests = requestsQuery.data ?? [];
+  // 기본 화면은 최근 3건만 유지하고 전체 목록은 모달에서 확인
   const recentRequests = requests.slice(0, 3);
 
   function selectRequest(requestId: string) {
@@ -166,6 +167,7 @@ function RequestRow({
   request: WorkRequest;
   onSelectRequest: (requestId: string) => void;
 }) {
+  // 최근 목록과 전체 목록이 동일한 행 표현과 선택 동작을 공유
   return (
     <button
       className="min-h-16 w-full rounded-md border border-zinc-200 bg-zinc-50 p-3 text-left text-sm transition-colors hover:border-emerald-700 hover:bg-emerald-50/40"

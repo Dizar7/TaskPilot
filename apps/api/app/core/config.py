@@ -1,7 +1,7 @@
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
+# 환경변수와 애플리케이션 설정 관리
 class Settings(BaseSettings):
     project_name: str = "TaskPilot"
     api_prefix: str = "/api"
@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
+        """쉼표로 구분한 환경변수 값을 FastAPI가 요구하는 목록으로 변환"""
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value

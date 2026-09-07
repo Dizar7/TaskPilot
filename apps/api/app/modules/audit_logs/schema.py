@@ -1,8 +1,6 @@
 from datetime import datetime
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict
-
 from app.modules.requests.schema import to_camel
 
 

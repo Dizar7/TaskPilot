@@ -26,7 +26,7 @@ function createClient(role) {
   client.setQueryData(["auth", "me"], { id: "employee-1", role, name: "Test user" });
   client.setQueryData(["requests"], [request]);
   client.setQueryData(["requests", request.id], request);
-  // Seed privileged caches too: hidden panels must not render cached data.
+  // 권한이 없는 화면이 기존 캐시 때문에 노출되지 않는지 확인할 데이터를 미리 넣는다.
   client.setQueryData(["approvals", "pending"], [request]);
   client.setQueryData(["audit-logs"], []);
   client.setQueryData(["documents"], [{

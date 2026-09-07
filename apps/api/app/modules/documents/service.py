@@ -1,10 +1,8 @@
 from collections.abc import Sequence
 from pathlib import Path
 from uuid import UUID
-
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.common.enums import EmbeddingStatus
 from app.modules.audit_logs.service import AuditLogService
 from app.modules.documents.model import Document
@@ -14,7 +12,7 @@ from app.modules.users.model import User
 SUPPORTED_TEXT_EXTENSIONS = {".txt", ".md"}
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
 
-
+# 사내 문서 업로드, 조회와 파일 형식 검증
 class DocumentService:
     def __init__(self, session: AsyncSession) -> None:
         self.repository = DocumentRepository(session)
@@ -85,7 +83,7 @@ class DocumentService:
         normalized_file_name = Path(file_name).name
         extension = Path(normalized_file_name).suffix.lower()
         if extension not in SUPPORTED_TEXT_EXTENSIONS:
-            # TODO: PDF parsing/upload support will be added in a later document phase.
+            # 현재 검색 파이프라인은 UTF-8 텍스트만 처리하며 PDF 파싱은 지원하지 않음
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="txt, md 파일만 업로드할 수 있습니다.",

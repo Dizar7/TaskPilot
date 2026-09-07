@@ -1,9 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
-
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.common.enums import RequestStatus, Role
 from app.modules.audit_logs.service import AuditLogService
 from app.modules.requests.model import WorkRequest
@@ -11,7 +9,7 @@ from app.modules.requests.repository import WorkRequestRepository
 from app.modules.requests.schema import WorkRequestCreate, WorkRequestUpdate
 from app.modules.users.model import User
 
-
+# 업무 요청 생성, 수정과 상태 전환 규칙 관리
 class WorkRequestService:
     def __init__(self, session: AsyncSession) -> None:
         self.repository = WorkRequestRepository(session)
@@ -38,6 +36,7 @@ class WorkRequestService:
         return created_request
 
     async def list_requests(self, current_user: User) -> Sequence[WorkRequest]:
+        # 승인 담당자는 전체 요청을 보고, 일반 사용자는 본인이 만든 요청만 조회
         if current_user.role in {Role.APPROVER, Role.ADMIN}:
             return await self.repository.list_all()
         return await self.repository.list_by_requester(current_user.id)
@@ -53,7 +52,7 @@ class WorkRequestService:
         payload: WorkRequestUpdate,
         current_user: User,
     ) -> WorkRequest:
-        request = await self._get_existing_request(request_id)
+        request = await self._get_existing_request(request_id, for_update=True)
         self._ensure_owner(request, current_user)
         if request.status != RequestStatus.DRAFT:
             raise HTTPException(
@@ -76,7 +75,7 @@ class WorkRequestService:
         return updated_request
 
     async def submit_request(self, request_id: UUID, current_user: User) -> WorkRequest:
-        request = await self._get_existing_request(request_id)
+        request = await self._get_existing_request(request_id, for_update=True)
         self._ensure_owner(request, current_user)
         if request.status != RequestStatus.DRAFT:
             raise HTTPException(
@@ -84,6 +83,7 @@ class WorkRequestService:
                 detail="DRAFT 상태의 요청만 제출할 수 있습니다.",
             )
 
+        # 초안 제출은 DRAFT에서 PENDING으로만 이동 가능
         request.status = RequestStatus.PENDING
         submitted_request = await self.repository.save(request)
         await self.audit_log_service.record(
@@ -96,7 +96,7 @@ class WorkRequestService:
         return submitted_request
 
     async def cancel_request(self, request_id: UUID, current_user: User) -> WorkRequest:
-        request = await self._get_existing_request(request_id)
+        request = await self._get_existing_request(request_id, for_update=True)
         self._ensure_owner(request, current_user)
         if request.status not in {RequestStatus.DRAFT, RequestStatus.PENDING}:
             raise HTTPException(
@@ -104,6 +104,7 @@ class WorkRequestService:
                 detail="DRAFT 또는 PENDING 상태의 요청만 취소할 수 있습니다.",
             )
 
+        # 승인 결과가 확정된 요청은 취소할 수 없도록 상태 범위 제한
         request.status = RequestStatus.CANCELLED
         cancelled_request = await self.repository.save(request)
         await self.audit_log_service.record(
@@ -115,8 +116,17 @@ class WorkRequestService:
         )
         return cancelled_request
 
-    async def _get_existing_request(self, request_id: UUID) -> WorkRequest:
-        request = await self.repository.get_by_id(request_id)
+    async def _get_existing_request(
+        self,
+        request_id: UUID,
+        *,
+        for_update: bool = False,
+    ) -> WorkRequest:
+        # 상태를 바꾸는 요청은 같은 행을 잠가 동시에 들어온 다른 변경과 순서를 보장
+        if for_update:
+            request = await self.repository.get_by_id_for_update(request_id)
+        else:
+            request = await self.repository.get_by_id(request_id)
         if request is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

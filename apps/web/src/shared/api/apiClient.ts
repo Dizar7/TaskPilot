@@ -1,3 +1,4 @@
+// 백엔드 API 요청, JWT 인증 헤더와 공통 오류 처리
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
 const TOKEN_STORAGE_KEY = "taskpilot.accessToken";
 
@@ -20,7 +21,7 @@ export function getAccessToken(): string | null {
 }
 
 export function setAccessToken(token: string): void {
-  // TODO: Replace localStorage with a more secure token strategy before production use.
+  // 포트폴리오 범위에서는 localStorage를 사용하며, 운영 배포 전에는 HttpOnly 쿠키 전환 필요
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 }
 
@@ -29,6 +30,7 @@ export function clearAccessToken(): void {
 }
 
 export async function apiClient<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  // JSON과 파일 업로드가 같은 API 진입점을 사용하도록 헤더와 본문 직렬화를 공통 처리
   const headers = new Headers(options.headers);
   const isFormData = options.body instanceof FormData;
   if (!isFormData && !headers.has("Content-Type")) {
@@ -50,6 +52,7 @@ export async function apiClient<T>(path: string, options: ApiRequestOptions = {}
   if (!response.ok) {
     const detail = await readErrorDetail(response);
     if (response.status === 401) {
+      // 만료되거나 유효하지 않은 토큰은 즉시 제거해 로그인 화면으로 돌아가게 한다.
       clearAccessToken();
       window.dispatchEvent(new Event("taskpilot:auth-changed"));
     }

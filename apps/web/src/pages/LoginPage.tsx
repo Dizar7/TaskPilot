@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormEvent, useState } from "react";
-
 import { login, register } from "../features/auth/api";
 import { Button } from "../shared/components/Button";
 import { Input } from "../shared/components/Input";
 import { ApiError, setAccessToken } from "../shared/api/apiClient";
 
+// 로그인과 일반 사용자 회원가입 화면
 type LoginPageProps = {
   onLogin: () => void;
 };
@@ -29,6 +29,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   const registerMutation = useMutation({
     mutationFn: register,
     onSuccess: () => {
+      // 회원가입 결과를 사용자가 확인하도록 자동 로그인하지 않고 로그인 화면으로 전환
       setMode("login");
       setName("");
       setPassword("");
@@ -53,6 +54,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   }
 
   function changeMode(nextMode: "login" | "signup") {
+    // 화면을 전환할 때 이전 요청의 성공·실패 상태가 남지 않게 초기화
     setMode(nextMode);
     setSuccessMessage("");
     loginMutation.reset();

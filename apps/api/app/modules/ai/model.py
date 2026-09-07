@@ -1,14 +1,12 @@
 import uuid
 from datetime import datetime
 from typing import Any
-
 from sqlalchemy import DateTime, ForeignKey, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
-
 from app.db.base import Base
 
-
+# AI 질문·답변 기록 DB 테이블
 class AiQuestionHistory(Base):
     __tablename__ = "ai_question_histories"
 

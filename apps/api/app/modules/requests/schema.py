@@ -1,12 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict, Field
-
 from app.common.enums import RequestStatus, RequestType
 
-
+# 업무 요청 입출력 형식
 def to_camel(value: str) -> str:
     first, *rest = value.split("_")
     return first + "".join(word.capitalize() for word in rest)

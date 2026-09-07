@@ -1,9 +1,7 @@
 from json import JSONDecodeError
-
 from fastapi import HTTPException, status
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.common.enums import RequestStatus
 from app.core.config import settings
 from app.modules.ai.model import AiQuestionHistory
@@ -24,9 +22,10 @@ NO_CONTEXT_ANSWER = (
     "질문과 관련된 문서 근거를 찾지 못했습니다. 문서 내용과 관련된 질문으로 다시 검색해주세요. "
     "문서가 아직 검색 준비 전이라면 관리자에게 문서 분할과 검색 데이터 생성을 요청해주세요."
 )
+
 REFERENCE_PREVIEW_LENGTH = 120
 
-
+# RAG 답변·요청서 초안 흐름
 class AiService:
     def __init__(
         self,
@@ -48,6 +47,7 @@ class AiService:
         )
 
     async def ask(self, question: str, current_user: User) -> AiAskResponse:
+        """질문 임베딩, 유사 문서 검색, 근거 기반 답변 생성을 순서대로 수행"""
         normalized_question = question.strip()
         if not normalized_question:
             raise HTTPException(
@@ -73,6 +73,7 @@ class AiService:
                 detail="AI 답변 생성에 실패했습니다. 잠시 후 다시 시도해주세요.",
             ) from exc
 
+        # 질문과 가까운 문서 조각만 프롬프트 근거로 사용해 임의 답변 범위를 줄인다.
         search_results = await self.vector_search_service.search_similar_chunks(
             question_embedding,
             top_k=settings.rag_top_k,
@@ -119,6 +120,7 @@ class AiService:
         return AiAskResponse(answer=answer, references=references)
 
     async def create_request_draft(self, message: str, current_user: User) -> WorkRequest:
+        """자연어 요청을 구조화한 뒤 사용자가 검토할 DRAFT 상태로 저장"""
         normalized_message = message.strip()
         if not normalized_message:
             raise HTTPException(
@@ -146,6 +148,7 @@ class AiService:
                 detail="AI 요청서 초안 생성에 실패했습니다. 잠시 후 다시 시도해주세요.",
             ) from exc
 
+        # 모델 출력은 신뢰하지 않고 Pydantic 스키마를 통과한 값만 DB 모델로 변환
         try:
             draft = parse_request_draft(raw_response)
         except (JSONDecodeError, ValidationError, ValueError) as exc:
@@ -182,6 +185,7 @@ class AiService:
 
 
 def build_context(search_results: list[SearchResult]) -> str:
+    """검색 결과에 문서 출처를 붙여 Gemini 프롬프트의 근거 문맥을 만듬"""
     return "\n\n".join(
         (
             f"[문서: {result.document_title} / chunkIndex: {result.chunk_index}]\n"
@@ -192,6 +196,7 @@ def build_context(search_results: list[SearchResult]) -> str:
 
 
 def build_reference(result: SearchResult) -> RagReference:
+    """사용자 화면에 노출할 출처 미리보기를 제한된 길이로 생성"""
     content_preview = result.content.replace("\n", " ").strip()
     if len(content_preview) > REFERENCE_PREVIEW_LENGTH:
         content_preview = content_preview[:REFERENCE_PREVIEW_LENGTH].rstrip() + "..."

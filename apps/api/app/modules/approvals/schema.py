@@ -1,8 +1,6 @@
 from datetime import datetime
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict, Field
-
 from app.common.enums import RequestStatus
 from app.modules.requests.schema import to_camel
 

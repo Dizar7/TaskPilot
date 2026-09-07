@@ -1,6 +1,7 @@
 import { getUserRoleLabel } from "../shared/constants/status";
 import type { AuthUser } from "../shared/types/domain";
 
+// 상단 로고, 로그인 사용자 정보와 로그아웃 메뉴
 type DashboardPageProps = {
   user: AuthUser | null;
   onLogout: () => void;
