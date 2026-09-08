@@ -211,7 +211,7 @@ TaskPilot/
 Docker Engine 또는 Docker Desktop과 Docker Compose가 필요합니다. 아래 명령은 Bash 기준이며, 호스트에서 개발·테스트할 경우 Python 3.12+와 Node.js 22를 사용합니다.
 
 ```bash
-git clone --branch develop https://github.com/Dizar7/TaskPilot.git
+git clone --branch main https://github.com/Dizar7/TaskPilot.git
 cd TaskPilot
 cp .env.example .env
 ```
