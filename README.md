@@ -247,7 +247,7 @@ docker compose exec api alembic upgrade head
 docker compose exec api alembic current
 ```
 
-마이그레이션은 `0001 → 0007`의 단일 체인이며 사용자, 업무 요청, 승인, 감사 로그, 문서, 문서 조각, AI 질문 이력과 생년월일 컬럼을 구성합니다. 최신 revision은 `20260618_0007`입니다.
+마이그레이션 파일은 `0001`부터 `0007`까지 순서와 변경 목적에 따라 이름을 붙였습니다. 사용자, 업무 요청, 승인, 감사 로그, 문서, 문서 조각, AI 질문 이력을 구성하고, 마지막 [0007_add_user_date_of_birth.py](apps/api/alembic/versions/0007_add_user_date_of_birth.py)에서 사용자 생년월일 컬럼을 추가합니다.
 
 최초 DB 볼륨 생성 시 초기화 SQL이 `taskpilot_test`와 각 DB의 `vector` 확장을 준비합니다. 이 SQL은 기존 볼륨을 재시작할 때 다시 실행되지 않습니다. 테스트 DB에는 아래 테스트 절차의 마이그레이션도 별도로 적용해야 합니다.
 
@@ -348,7 +348,7 @@ git diff --check
 
 ### 확인 결과
 
-아래는 2026-09-08에 로컬에서 실행한 검증 결과입니다.
+아래는 최근 로컬에서 실행한 검증 결과입니다.
 
 | 항목 | 결과 / 범위 |
 | --- | --- |
@@ -359,7 +359,7 @@ git diff --check
 | TypeScript · Vite 빌드 | 통과 |
 | Docker Compose 설정 | 통과 |
 | 실행 상태 | PostgreSQL·Redis healthy, API 의존성 상태 `ok`, Web HTTP 200 |
-| 실행·테스트 DB 마이그레이션 | `20260618_0007` 확인 |
+| 실행·테스트 DB 마이그레이션 | `0007_add_user_date_of_birth.py`에 해당하는 단계까지 적용 확인 |
 
 자동 테스트에서는 Gemini 응답을 대체하며, 실제 외부 API를 호출하지 않습니다. 프론트 테스트도 브라우저 E2E가 아닌 서버 렌더링 기반 검사입니다. 실제 Gemini 초안·RAG와 관리자·일반 사용자 기능 흐름은 별도의 수동 검증을 완료했습니다.
 

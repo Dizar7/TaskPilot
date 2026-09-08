@@ -1,9 +1,4 @@
-"""create users table
-
-Revision ID: 20260521_0001
-Revises:
-Create Date: 2026-05-21
-"""
+"""create users table"""
 
 from collections.abc import Sequence
 

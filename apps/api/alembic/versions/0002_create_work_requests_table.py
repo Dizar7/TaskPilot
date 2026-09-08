@@ -1,9 +1,4 @@
-"""create work requests table
-
-Revision ID: 20260521_0002
-Revises: 20260521_0001
-Create Date: 2026-05-21
-"""
+"""create work requests table"""
 
 from collections.abc import Sequence
 

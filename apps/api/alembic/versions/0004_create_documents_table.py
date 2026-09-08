@@ -1,9 +1,4 @@
-"""create documents table
-
-Revision ID: 20260521_0004
-Revises: 20260521_0003
-Create Date: 2026-05-21
-"""
+"""create documents table"""
 
 from collections.abc import Sequence
 

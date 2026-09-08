@@ -1,9 +1,4 @@
-"""create approvals and audit logs
-
-Revision ID: 20260521_0003
-Revises: 20260521_0002
-Create Date: 2026-05-21
-"""
+"""create approvals and audit logs"""
 
 from collections.abc import Sequence
 

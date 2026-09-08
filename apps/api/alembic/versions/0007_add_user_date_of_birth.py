@@ -1,9 +1,4 @@
-"""add user date of birth
-
-Revision ID: 20260618_0007
-Revises: 20260523_0006
-Create Date: 2026-06-18
-"""
+"""add user date of birth"""
 
 from collections.abc import Sequence
 

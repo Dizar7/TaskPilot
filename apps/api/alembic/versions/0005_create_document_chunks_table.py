@@ -1,9 +1,4 @@
-"""create document chunks table
-
-Revision ID: 20260523_0005
-Revises: 20260521_0004
-Create Date: 2026-05-23
-"""
+"""create document chunks table"""
 
 from collections.abc import Sequence
 

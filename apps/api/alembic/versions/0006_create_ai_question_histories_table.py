@@ -1,9 +1,4 @@
-"""create ai question histories table
-
-Revision ID: 20260523_0006
-Revises: 20260523_0005
-Create Date: 2026-05-23
-"""
+"""create ai question histories table"""
 
 from collections.abc import Sequence
 
