@@ -120,7 +120,8 @@ flowchart LR
 ```mermaid
 flowchart TD
     Upload[관리자 · TXT / MD 등록] --> Chunk[문서 분할 실행]
-    Chunk --> Embed[Gemini Batch Embedding 실행]
+    Chunk --> Embed[Gemini Batch Embedding 
+    실행]
     Embed --> Store[(문서 조각 · 벡터 저장)]
     Question[사용자 질문] --> QEmbed[Gemini 질문 임베딩]
     QEmbed --> Search[pgvector 코사인 거리 검색]
