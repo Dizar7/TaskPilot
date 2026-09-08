@@ -4,6 +4,7 @@
 !**/.env.example
 *.md
 *.MD
+!/README.md
 apps/api/alembic/README
 .gitdata/
 __pycache__/
